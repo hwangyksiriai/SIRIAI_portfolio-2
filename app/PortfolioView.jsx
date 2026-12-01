@@ -392,7 +392,7 @@ const MARQUEE_BRANDS_BY_CATEGORY = {
     'Lusom', 'Pretty Actually', 'Yadah', 'if:fu', 'Keybo', 'Skinsignal',
   ],
   'cat-fashion': [
-    '8division', 'TOOMUCHTAX', 'innir', 'as if', 'Calie', 'Bluesunset', 'OJOS',
+    '8division', 'TOOMUCHTAX', 'innir', 'as if Calie', 'Bluesunset', 'OJOS',
     'Luaeb', 'The Cactus Hotel', 'Seven Eight Under', 'RATED GREEN', 'Lumiere Blanche', 'Velvaskin',
   ],
 };
