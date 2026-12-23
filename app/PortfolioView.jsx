@@ -390,7 +390,7 @@ const MARQUEE_BRANDS_BY_CATEGORY = {
     'ODDTYPE', 'INNISFREE', 'TOCOBO', 'Quadthera', 'forhz', 'OFFLOW', 'KEEPINTOUCH',
     'Ohayoh', 'No the Love', 'COSRX', 'Musinsa standard beauty', 'wizzy', 'Finv',
     'Lusom', 'Pretty Actually', 'Yadah', 'if:fu', 'Keybo', 'Skinsignal',
-    'Lumday', 'SUSURO', 'Percel',
+    'Lumday', 'SUSURO', 'Percel', 'Re:Nnocent', 'Re:brush', 'Re:sleep', 'LOYR',
   ],
   'cat-fashion': [
     '8division', 'TOOMUCHTAX', 'innir', 'as if Calie', 'Bluesunset', 'OJOS',
