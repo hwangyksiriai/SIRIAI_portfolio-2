@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 
-import { pathForView, viewForSlug } from '@/lib/slugs';
+import { hashForView, viewForHash } from '@/lib/slugs';
 import mediaDerived from '@/lib/media-derived.json';
 import softPreviews from '@/lib/soft-previews.json';
 
@@ -331,10 +331,21 @@ function ClipGrid({ layout, clips }) {
   );
 }
 
-function CategoryFeed({ cat }) {
+/* Beauty's tabs show as English hashtags on the site. The admin (and the
+   Blob config) keep the Korean labels; this only changes what visitors see. */
+const REGION_TAG_LABELS = {
+  'cat-beauty': { color: '#Makeup', skin: '#Skincare', abroad: '#Global' },
+};
+
+function regionLabel(catId, region) {
+  return REGION_TAG_LABELS[catId]?.[region.key] || region.label;
+}
+
+function CategoryFeed({ cat, activeRegionKey, onSelectRegion }) {
   const hasRegions = Array.isArray(cat.regions) && cat.regions.length > 0;
   const regions = hasRegions ? cat.regions.filter((r) => (r.clips || []).length > 0) : [];
-  const [activeIndex, setActiveIndex] = useState(0);
+  // The open tab comes from the URL anchor (e.g. /#skincare); with none, the first.
+  const activeIndex = Math.max(0, regions.findIndex((r) => r.key === activeRegionKey));
 
   if (!hasRegions) {
     return (
@@ -353,7 +364,7 @@ function CategoryFeed({ cat }) {
       <div className="cat-feed">
         {region && (
           <div className="cat-region-tabs">
-            <span className="cat-region-tab active">{region.label}</span>
+            <span className="cat-region-tab active">{regionLabel(cat.id, region)}</span>
           </div>
         )}
         <ClipGrid layout={cat.layout} clips={region ? region.clips : []} />
@@ -371,9 +382,9 @@ function CategoryFeed({ cat }) {
             key={r.key}
             type="button"
             className={'cat-region-tab' + (i === activeIndex ? ' active' : '')}
-            onClick={() => setActiveIndex(i)}
+            onClick={() => onSelectRegion(r.key)}
           >
-            {r.label}
+            {regionLabel(cat.id, r)}
           </button>
         ))}
       </div>
@@ -539,25 +550,44 @@ export default function PortfolioView({ config, initialView = 'home' }) {
   const categories = config.categories;
   const navCategories = categories.filter((cat) => !cat.hideFromNav);
   const [view, setView] = useState(initialView); // 'home' | a category id
+  const [regionKey, setRegionKey] = useState(null); // open tab, e.g. 'skin'
   const activeCategory = categories.find((cat) => cat.id === view) || null;
   const mainRef = useRef(null);
 
-  // Switching category stays a client-side state change so it's instant, but
-  // the address bar is pushed along with it so every view has a shareable
-  // URL and browser back/forward move between them.
+  // Everything is one page: the URL anchor (/#fashion, /#makeup) says which
+  // category and tab are open. Switching is a client-side state change so it
+  // is instant; the anchor is pushed along so every view has a shareable URL
+  // and browser back/forward move between them.
   useEffect(() => {
-    function onPopState() {
-      const slug = window.location.pathname.replace(/^\/|\/$/g, '');
-      setView(viewForSlug(categories, slug) || 'home');
+    function syncFromHash() {
+      const target = viewForHash(categories, window.location.hash);
+      if (target) {
+        setView(target.view);
+        setRegionKey(target.regionKey);
+      } else if (!window.location.hash) {
+        setView(initialView);
+        setRegionKey(null);
+      }
     }
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, [categories]);
+    syncFromHash();
+    window.addEventListener('hashchange', syncFromHash);
+    window.addEventListener('popstate', syncFromHash);
+    return () => {
+      window.removeEventListener('hashchange', syncFromHash);
+      window.removeEventListener('popstate', syncFromHash);
+    };
+  }, [categories, initialView]);
 
   function selectView(v) {
     setView(v);
-    window.history.pushState({}, '', pathForView(v));
+    setRegionKey(null);
+    window.history.pushState({}, '', hashForView(v));
     mainRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function selectRegion(key) {
+    setRegionKey(key);
+    window.history.pushState({}, '', hashForView(view, key));
   }
 
   return (
@@ -604,7 +634,12 @@ export default function PortfolioView({ config, initialView = 'home' }) {
             </div>
 
             <PostersContext.Provider value={config.posters || {}}>
-              <CategoryFeed cat={activeCategory} key={activeCategory.id} />
+              <CategoryFeed
+                cat={activeCategory}
+                key={activeCategory.id}
+                activeRegionKey={regionKey}
+                onSelectRegion={selectRegion}
+              />
             </PostersContext.Provider>
           </div>
         ) : (

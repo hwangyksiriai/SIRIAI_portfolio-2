@@ -1,13 +1,12 @@
-import { redirect } from 'next/navigation';
 import { getConfig } from '@/lib/blobConfig';
-import { pathForView } from '@/lib/slugs';
+import PortfolioView from './PortfolioView';
 
 export const dynamic = 'force-dynamic';
 
 export default async function RootPage() {
-  // The landing view is the first nav category (Beauty) rather than the
-  // Home hero, redirected so the address bar shows its real path.
+  // One page for every category; the anchor (/#beauty, /#makeup, ...) picks
+  // what's shown. With no anchor, the first nav category (Beauty) opens.
   const config = await getConfig();
   const first = config.categories.find((cat) => !cat.hideFromNav);
-  redirect(first ? pathForView(first.id) : '/home');
+  return <PortfolioView config={config} initialView={first ? first.id : 'home'} />;
 }
