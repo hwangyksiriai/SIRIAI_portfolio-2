@@ -331,16 +331,6 @@ function ClipGrid({ layout, clips }) {
   );
 }
 
-/* Beauty's tabs show as English hashtags on the site. The admin (and the
-   Blob config) keep the Korean labels; this only changes what visitors see. */
-const REGION_TAG_LABELS = {
-  'cat-beauty': { color: '#Makeup', skin: '#Skincare', abroad: '#Global' },
-};
-
-function regionLabel(catId, region) {
-  return REGION_TAG_LABELS[catId]?.[region.key] || region.label;
-}
-
 function CategoryFeed({ cat, activeRegionKey, onSelectRegion }) {
   const hasRegions = Array.isArray(cat.regions) && cat.regions.length > 0;
   const regions = hasRegions ? cat.regions.filter((r) => (r.clips || []).length > 0) : [];
@@ -364,7 +354,7 @@ function CategoryFeed({ cat, activeRegionKey, onSelectRegion }) {
       <div className="cat-feed">
         {region && (
           <div className="cat-region-tabs">
-            <span className="cat-region-tab active">{regionLabel(cat.id, region)}</span>
+            <span className="cat-region-tab active">{region.label}</span>
           </div>
         )}
         <ClipGrid layout={cat.layout} clips={region ? region.clips : []} />
@@ -384,7 +374,7 @@ function CategoryFeed({ cat, activeRegionKey, onSelectRegion }) {
             className={'cat-region-tab' + (i === activeIndex ? ' active' : '')}
             onClick={() => onSelectRegion(r.key)}
           >
-            {regionLabel(cat.id, r)}
+            {r.label}
           </button>
         ))}
       </div>
