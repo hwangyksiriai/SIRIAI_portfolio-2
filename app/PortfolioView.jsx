@@ -357,7 +357,7 @@ function CategoryFeed({ cat, activeRegionKey, onSelectRegion }) {
             <span className="cat-region-tab active">{region.label}</span>
           </div>
         )}
-        <ClipGrid layout={cat.layout} clips={region ? region.clips : []} />
+        <ClipGrid layout={region?.layout || cat.layout} clips={region ? region.clips : []} />
       </div>
     );
   }
@@ -380,7 +380,7 @@ function CategoryFeed({ cat, activeRegionKey, onSelectRegion }) {
       </div>
 
       <div className="cat-region-panel" key={active.key}>
-        <ClipGrid layout={cat.layout} clips={active.clips} />
+        <ClipGrid layout={active.layout || cat.layout} clips={active.clips} />
       </div>
     </div>
   );
@@ -664,6 +664,7 @@ const ICONS = {
   'cat-health': <path d="M20.8 7.6c0 5-4.4 8-8.8 11.4C7.6 15.6 3.2 12.6 3.2 7.6a4.4 4.4 0 0 1 8-2.6 4.4 4.4 0 0 1 8 0 4.4 4.4 0 0 1 1.6 2.6Z" />,
   'cat-medical': <><path d="M12 3v6M9 6h6" /><rect x="4" y="9" width="16" height="12" rx="1.5" /><path d="M9 14h6M12 11v6" /></>,
   'cat-popup': <path d="M4 9l1-5h14l1 5M4 9v10h16V9M4 9h16M9 19v-6h6v6" />,
+  'cat-global': <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" /></>,
 };
 
 function SegIcon({ id }) {
