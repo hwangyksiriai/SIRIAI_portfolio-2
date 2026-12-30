@@ -331,7 +331,7 @@ function ClipGrid({ layout, clips }) {
   );
 }
 
-/* Case-study cards above a tab's clips (the Global page's 샤오홍수 tab):
+/* Case-study cards above a tab's clips (the Global page's 小红书 tab):
    each opens that campaign's detail page on its own site. */
 function CaseLinks({ cases }) {
   return (
