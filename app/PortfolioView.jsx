@@ -331,11 +331,44 @@ function ClipGrid({ layout, clips }) {
   );
 }
 
+/* Case-study cards above a tab's clips (the Global page's 샤오홍수 tab):
+   each opens that campaign's detail page on its own site. */
+function CaseLinks({ cases }) {
+  return (
+    <div className="case-links">
+      {cases.map((c) => (
+        <a key={c.slug} className="case-link" href={c.url} target="_blank" rel="noopener noreferrer">
+          <img className="case-link-cover" src={c.cover} alt="" loading="lazy" />
+          <span className="case-link-body">
+            <span className="case-link-brand">{c.brand} × 小红书</span>
+            <span className="case-link-meta">{[c.category, c.type].filter(Boolean).join(' · ')}</span>
+            {c.period && <span className="case-link-meta">{c.period}</span>}
+            <span className="case-link-cta">케이스 보기 ↗</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  );
+}
+
 function CategoryFeed({ cat, activeRegionKey, onSelectRegion }) {
   const hasRegions = Array.isArray(cat.regions) && cat.regions.length > 0;
   const regions = hasRegions ? cat.regions.filter((r) => (r.clips || []).length > 0) : [];
   // The open tab comes from the URL anchor (e.g. /#skincare); with none, the first.
   const activeIndex = Math.max(0, regions.findIndex((r) => r.key === activeRegionKey));
+  const tabsRef = useRef(null);
+
+  // On a narrow screen the tab row scrolls sideways; keep the open tab in
+  // view (e.g. when a link opens the last tab).
+  useEffect(() => {
+    const row = tabsRef.current;
+    const tab = row?.children[activeIndex];
+    if (!row || !tab) return;
+    const left = tab.offsetLeft - row.offsetLeft;
+    if (left < row.scrollLeft || left + tab.offsetWidth > row.scrollLeft + row.clientWidth) {
+      row.scrollTo({ left: left - 16, behavior: 'smooth' });
+    }
+  }, [activeIndex]);
 
   if (!hasRegions) {
     return (
@@ -357,6 +390,7 @@ function CategoryFeed({ cat, activeRegionKey, onSelectRegion }) {
             <span className="cat-region-tab active">{region.label}</span>
           </div>
         )}
+        {region?.cases && <CaseLinks cases={region.cases} />}
         <ClipGrid layout={region?.layout || cat.layout} clips={region ? region.clips : []} />
       </div>
     );
@@ -366,7 +400,7 @@ function CategoryFeed({ cat, activeRegionKey, onSelectRegion }) {
 
   return (
     <div className="cat-feed">
-      <div className="cat-region-tabs">
+      <div className="cat-region-tabs" ref={tabsRef}>
         {regions.map((r, i) => (
           <button
             key={r.key}
@@ -380,6 +414,7 @@ function CategoryFeed({ cat, activeRegionKey, onSelectRegion }) {
       </div>
 
       <div className="cat-region-panel" key={active.key}>
+        {active.cases && <CaseLinks cases={active.cases} />}
         <ClipGrid layout={active.layout || cat.layout} clips={active.clips} />
       </div>
     </div>
