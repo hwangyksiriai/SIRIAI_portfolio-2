@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { upload } from '@vercel/blob/client';
+import { GLOBAL_ID, GLOBAL_SEED, collectedGlobalRegions } from '@/lib/globalCategory';
 
 /* Storage paths stay ASCII: the original name (often Korean) is not needed
    once uploaded, and a plain path keeps it out of URLs and request headers. */
@@ -103,6 +104,11 @@ export default function AdminPage() {
         return data;
       })
       .then((data) => {
+        // The Global page is saved like any other category once it exists;
+        // add it (with its 小红书 tab) the first time the admin opens.
+        if (!data.categories.some((c) => c.id === GLOBAL_ID)) {
+          data = { ...data, categories: [...data.categories, structuredClone(GLOBAL_SEED)] };
+        }
         setConfig(data);
         setSelectedId(data.categories[0]?.id);
         const first = data.categories[0];
@@ -709,6 +715,18 @@ export default function AdminPage() {
               여기서 영상을 추가하면 이 탭으로 들어가요. 실제 사이트에도 이 탭 이름 그대로 버튼으로 보여지고, 비어 있는 탭은 사이트에 나타나지 않습니다.
             </p>
           </>
+        )}
+
+        {category.id === GLOBAL_ID && (
+          <div style={styles.hint}>
+            <b>다른 페이지의 해외 영상은 자동으로 들어갑니다.</b> 각 페이지의 해외 탭(Artist Promotion은 전체)에 올린 영상이
+            사이트의 Global 페이지에 페이지 이름 탭으로 함께 보여요. 여기서 따로 올릴 필요가 없습니다.
+            <br />
+            자동으로 들어가는 탭:{' '}
+            {collectedGlobalRegions(config.categories).map((r) => `${r.label} ${r.clips.length}개`).join(' · ') || '없음'}
+            <br />
+            아래 탭에는 Global에만 보일 영상을 올리세요. 小红书 탭에는 기존 샤오홍수 영상과 피드가 이미 들어가 있고, 여기 올린 영상은 그 뒤에 붙습니다.
+          </div>
         )}
 
         {!hasRegions && (
