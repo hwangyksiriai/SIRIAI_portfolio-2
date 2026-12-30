@@ -1,8 +1,10 @@
 'use client';
 
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 import { hashForView, viewForHash } from '@/lib/slugs';
+import { xhsCase } from '@/lib/xhsCases';
+import { GLOBAL_ID } from '@/lib/globalCategory';
 import mediaDerived from '@/lib/media-derived.json';
 import softPreviews from '@/lib/soft-previews.json';
 
@@ -332,26 +334,131 @@ function ClipGrid({ layout, clips }) {
 }
 
 /* Case-study cards above a tab's clips (the Global page's 小红书 tab):
-   each opens that campaign's detail page on its own site. */
-function CaseLinks({ cases }) {
+   each opens that campaign's case view in a panel on this page. */
+function CaseLinks({ cases, onOpenCase }) {
   return (
     <div className="case-links">
       {cases.map((c) => (
-        <a key={c.slug} className="case-link" href={c.url} target="_blank" rel="noopener noreferrer">
+        <button key={c.slug} type="button" className="case-link" onClick={() => onOpenCase(c.slug)}>
           <img className="case-link-cover" src={c.cover} alt="" loading="lazy" />
           <span className="case-link-body">
             <span className="case-link-brand">{c.brand} × 小红书</span>
             <span className="case-link-meta">{[c.category, c.type].filter(Boolean).join(' · ')}</span>
             {c.period && <span className="case-link-meta">{c.period}</span>}
-            <span className="case-link-cta">케이스 보기 ↗</span>
+            <span className="case-link-cta">케이스 보기 →</span>
           </span>
-        </a>
+        </button>
       ))}
     </div>
   );
 }
 
-function CategoryFeed({ cat, activeRegionKey, onSelectRegion }) {
+/* Swipeable image feed with a "1 / 9" counter and arrows. */
+function Carousel({ images, alt }) {
+  const trackRef = useRef(null);
+  const [index, setIndex] = useState(0);
+
+  function onScroll() {
+    const track = trackRef.current;
+    if (track) setIndex(Math.round(track.scrollLeft / track.clientWidth));
+  }
+  function go(step) {
+    const track = trackRef.current;
+    if (!track) return;
+    const next = Math.min(images.length - 1, Math.max(0, index + step));
+    track.scrollTo({ left: next * track.clientWidth, behavior: 'smooth' });
+  }
+
+  return (
+    <div className="xhs-carousel">
+      <div className="xhs-carousel-track" ref={trackRef} onScroll={onScroll}>
+        {images.map((src, i) => (
+          <img key={src} src={src} alt={`${alt} ${i + 1}`} loading={i === 0 ? 'eager' : 'lazy'} />
+        ))}
+      </div>
+      {images.length > 1 && (
+        <>
+          <span className="xhs-carousel-count">{index + 1} / {images.length}</span>
+          <button type="button" className="xhs-carousel-arrow prev" onClick={() => go(-1)} disabled={index === 0} aria-label="이전">‹</button>
+          <button type="button" className="xhs-carousel-arrow next" onClick={() => go(1)} disabled={index === images.length - 1} aria-label="다음">›</button>
+        </>
+      )}
+    </div>
+  );
+}
+
+function XhsItem({ item, brand }) {
+  return (
+    <article className="xhs-item">
+      <div className="xhs-item-media">
+        {item.format === 'video' ? <Clip src={item.media[0]} /> : <Carousel images={item.media} alt={`${brand} 小红书 콘텐츠`} />}
+      </div>
+      <div className="xhs-item-body">
+        <div className="xhs-item-creator">
+          <span className="xhs-item-name">{item.creator}</span>
+          {item.followers && <span>{item.followers} 팔로워</span>}
+          {item.date && <span>{item.date}</span>}
+        </div>
+        {item.concept && <p className="xhs-item-concept">{item.concept}</p>}
+        {item.hookCn && <p className="xhs-item-hook" lang="zh-CN">{item.hookCn}</p>}
+        {item.noteKo && <p className="xhs-item-note">{item.noteKo}</p>}
+        {item.xhsUrl && (
+          <a className="xhs-item-link" href={item.xhsUrl} target="_blank" rel="noopener noreferrer">小红书에서 원본 보기 ↗</a>
+        )}
+      </div>
+    </article>
+  );
+}
+
+/* A 小红书 case study, opened over the Global page (/#xhs-<slug>). */
+function CaseView({ slug, onClose }) {
+  const c = xhsCase(slug);
+  const panelRef = useRef(null);
+
+  useEffect(() => {
+    function onKey(e) { if (e.key === 'Escape') onClose(); }
+    window.addEventListener('keydown', onKey);
+    panelRef.current?.scrollTo({ top: 0 });
+    panelRef.current?.focus();
+    return () => window.removeEventListener('keydown', onKey);
+  }, [slug, onClose]);
+
+  if (!c) return null;
+  const sections = [
+    ['숏폼', c.items.filter((i) => i.format === 'video'), 'video'],
+    ['피드', c.items.filter((i) => i.format !== 'video'), 'feed'],
+  ].filter(([, items]) => items.length > 0);
+
+  return (
+    <div className="case-view" role="dialog" aria-modal="true" aria-label={`${c.brand} × 小红书`} onClick={onClose}>
+      <div className="case-view-panel" ref={panelRef} tabIndex={-1} onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="case-view-close" onClick={onClose} aria-label="닫기">×</button>
+        <header className="case-view-head">
+          <p className="case-view-eyebrow">{c.category}</p>
+          <h2 className="case-view-title">{c.brand} <span className="x">×</span> <span lang="zh-CN">小红书</span></h2>
+          {c.summary && <p className="case-view-lead">{c.summary}</p>}
+          <div className="case-view-facts">
+            {c.period && <span>{c.period}</span>}
+            {c.type && <span>{c.type}</span>}
+            <span>실제 발행 콘텐츠 {c.items.length}건</span>
+          </div>
+        </header>
+        <>
+          {sections.map(([title, items, kind]) => (
+            <section key={kind} className="case-view-section">
+              <h3 className="case-view-sec-title">{title} <span>{items.length}건</span></h3>
+              <div className={'case-view-grid ' + kind}>
+                {items.map((item) => <XhsItem key={item.id} item={item} brand={c.brand} />)}
+              </div>
+            </section>
+          ))}
+        </>
+      </div>
+    </div>
+  );
+}
+
+function CategoryFeed({ cat, activeRegionKey, onSelectRegion, onOpenCase }) {
   const hasRegions = Array.isArray(cat.regions) && cat.regions.length > 0;
   const regions = hasRegions ? cat.regions.filter((r) => (r.clips || []).length > 0) : [];
   // The open tab comes from the URL anchor (e.g. /#skincare); with none, the first.
@@ -390,7 +497,7 @@ function CategoryFeed({ cat, activeRegionKey, onSelectRegion }) {
             <span className="cat-region-tab active">{region.label}</span>
           </div>
         )}
-        {region?.cases && <CaseLinks cases={region.cases} />}
+        {region?.cases && <CaseLinks cases={region.cases} onOpenCase={onOpenCase} />}
         <ClipGrid layout={region?.layout || cat.layout} clips={region ? region.clips : []} />
       </div>
     );
@@ -414,7 +521,7 @@ function CategoryFeed({ cat, activeRegionKey, onSelectRegion }) {
       </div>
 
       <div className="cat-region-panel" key={active.key}>
-        {active.cases && <CaseLinks cases={active.cases} />}
+        {active.cases && <CaseLinks cases={active.cases} onOpenCase={onOpenCase} />}
         <ClipGrid layout={active.layout || cat.layout} clips={active.clips} />
       </div>
     </div>
@@ -576,6 +683,8 @@ export default function PortfolioView({ config, initialView = 'home' }) {
   const navCategories = categories.filter((cat) => !cat.hideFromNav);
   const [view, setView] = useState(initialView); // 'home' | a category id
   const [regionKey, setRegionKey] = useState(null); // open tab, e.g. 'skin'
+  const [caseSlug, setCaseSlug] = useState(null); // open 小红书 case, if any
+  const openedCaseHere = useRef(false);
   const activeCategory = categories.find((cat) => cat.id === view) || null;
   const mainRef = useRef(null);
 
@@ -585,6 +694,15 @@ export default function PortfolioView({ config, initialView = 'home' }) {
   // and browser back/forward move between them.
   useEffect(() => {
     function syncFromHash() {
+      const caseMatch = /^#xhs-(.+)$/.exec(window.location.hash);
+      if (caseMatch && xhsCase(caseMatch[1]) && categories.some((c) => c.id === GLOBAL_ID)) {
+        setView(GLOBAL_ID);
+        setRegionKey('xiaohongshu');
+        setCaseSlug(caseMatch[1]);
+        return;
+      }
+      setCaseSlug(null);
+      openedCaseHere.current = false;
       const target = viewForHash(categories, window.location.hash);
       if (target) {
         setView(target.view);
@@ -609,6 +727,23 @@ export default function PortfolioView({ config, initialView = 'home' }) {
     window.history.pushState({}, '', hashForView(v));
     mainRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
+  function openCase(slug) {
+    openedCaseHere.current = true;
+    setCaseSlug(slug);
+    window.history.pushState({}, '', `#xhs-${slug}`);
+  }
+
+  const closeCase = useCallback(() => {
+    // Opened from the tab: going back returns there (and keeps history tidy).
+    // Opened from a shared link: there's nothing to go back to on this page.
+    if (openedCaseHere.current) {
+      window.history.back();
+    } else {
+      setCaseSlug(null);
+      window.history.pushState({}, '', hashForView(GLOBAL_ID, 'xiaohongshu'));
+    }
+  }, []);
 
   function selectRegion(key) {
     setRegionKey(key);
@@ -664,6 +799,7 @@ export default function PortfolioView({ config, initialView = 'home' }) {
                 key={activeCategory.id}
                 activeRegionKey={regionKey}
                 onSelectRegion={selectRegion}
+                onOpenCase={openCase}
               />
             </PostersContext.Provider>
           </div>
@@ -682,6 +818,12 @@ export default function PortfolioView({ config, initialView = 'home' }) {
           </div>
         )}
       </main>
+
+      {caseSlug && (
+        <PostersContext.Provider value={config.posters || {}}>
+          <CaseView slug={caseSlug} onClose={closeCase} />
+        </PostersContext.Provider>
+      )}
 
       <ContactBar category={activeCategory?.navLabel} />
     </div>

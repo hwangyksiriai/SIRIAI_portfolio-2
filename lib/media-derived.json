@@ -439,30 +439,6 @@
     "poster": "/media-derived/50203f41b143c60d.jpg",
     "preview": "/media-derived/50203f41b143c60d.mp4"
   },
-  "/cases/8division/item-1/video.mp4": {
-    "poster": "/media-derived/41e7fa36253e8da1.jpg",
-    "preview": "/media-derived/41e7fa36253e8da1.mp4"
-  },
-  "/cases/8division/item-2/video.mp4": {
-    "poster": "/media-derived/ea004f6838509184.jpg",
-    "preview": "/media-derived/ea004f6838509184.mp4"
-  },
-  "/cases/8division/item-6/video.mp4": {
-    "poster": "/media-derived/d571927f8f790c4f.jpg",
-    "preview": "/media-derived/d571927f8f790c4f.mp4"
-  },
-  "/cases/8division/item-7/video.mp4": {
-    "poster": "/media-derived/2e58eb640acd0984.jpg",
-    "preview": "/media-derived/2e58eb640acd0984.mp4"
-  },
-  "/cases/8division/item-8/video.mp4": {
-    "poster": "/media-derived/bf8d354ae6de80e3.jpg",
-    "preview": "/media-derived/bf8d354ae6de80e3.mp4"
-  },
-  "/cases/8division/item-9/video.mp4": {
-    "poster": "/media-derived/68bb41b725256cb3.jpg",
-    "preview": "/media-derived/68bb41b725256cb3.mp4"
-  },
   "/cb979dd3edb2908d86cb9be21d8185bcd8b001d6f62075cd4f528b134cec179a.mp4": {
     "poster": "/media-derived/2424d9b32687fa44.jpg",
     "preview": "/media-derived/2424d9b32687fa44.mp4"
@@ -2094,5 +2070,29 @@
   "/media/travel-tourism/domestic/yekong.mp4": {
     "poster": "/media-derived/4e059dd03b79183f.jpg",
     "preview": "/media-derived/4e059dd03b79183f.mp4"
+  },
+  "/xhs/8division/item-1/video.mp4": {
+    "poster": "/media-derived/41e7fa36253e8da1.jpg",
+    "preview": "/media-derived/41e7fa36253e8da1.mp4"
+  },
+  "/xhs/8division/item-2/video.mp4": {
+    "poster": "/media-derived/ea004f6838509184.jpg",
+    "preview": "/media-derived/ea004f6838509184.mp4"
+  },
+  "/xhs/8division/item-6/video.mp4": {
+    "poster": "/media-derived/d571927f8f790c4f.jpg",
+    "preview": "/media-derived/d571927f8f790c4f.mp4"
+  },
+  "/xhs/8division/item-7/video.mp4": {
+    "poster": "/media-derived/2e58eb640acd0984.jpg",
+    "preview": "/media-derived/2e58eb640acd0984.mp4"
+  },
+  "/xhs/8division/item-8/video.mp4": {
+    "poster": "/media-derived/bf8d354ae6de80e3.jpg",
+    "preview": "/media-derived/bf8d354ae6de80e3.mp4"
+  },
+  "/xhs/8division/item-9/video.mp4": {
+    "poster": "/media-derived/68bb41b725256cb3.jpg",
+    "preview": "/media-derived/68bb41b725256cb3.mp4"
   }
 }
