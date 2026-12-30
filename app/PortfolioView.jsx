@@ -402,9 +402,6 @@ function XhsItem({ item, brand }) {
         {item.concept && <p className="xhs-item-concept">{item.concept}</p>}
         {item.hookCn && <p className="xhs-item-hook" lang="zh-CN">{item.hookCn}</p>}
         {item.noteKo && <p className="xhs-item-note">{item.noteKo}</p>}
-        {item.xhsUrl && (
-          <a className="xhs-item-link" href={item.xhsUrl} target="_blank" rel="noopener noreferrer">小红书에서 원본 보기 ↗</a>
-        )}
       </div>
     </article>
   );

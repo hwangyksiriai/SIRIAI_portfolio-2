@@ -475,8 +475,6 @@ button.cat-region-tab:hover{ color:var(--ink); }
 .xhs-item-concept{ margin:0; font-size:12.5px; font-weight:600; color:var(--accent); }
 .xhs-item-hook{ margin:0; font-family:"Noto Sans SC", "PingFang SC", "Microsoft YaHei", var(--body); font-size:15px; font-weight:600; line-height:1.5; color:var(--ink); }
 .xhs-item-note{ margin:0; font-size:13.5px; line-height:1.65; color:var(--muted); }
-.xhs-item-link{ font-size:12.5px; font-weight:600; color:var(--ink); text-decoration:none; }
-.xhs-item-link:hover{ color:var(--accent); }
 .xhs-carousel{ position:relative; border-radius:12px; overflow:hidden; background:var(--card); aspect-ratio:3/4; }
 .xhs-carousel-track{ display:flex; height:100%; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
 .xhs-carousel-track::-webkit-scrollbar{ display:none; }
